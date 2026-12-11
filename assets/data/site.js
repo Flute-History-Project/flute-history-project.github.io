@@ -27,6 +27,7 @@ HFP.eras = [
 
 HFP.i18n = {
   en: {
+    find: "Search", find_ph: "A flute, a person, a piece…", close: "Close", skip: "Skip to content", count_of: "{n} of {total}", on_this_page: "On this page", periods: "Periods", map_find: "Find on the map", f_copy: "Copy the message", f_copied: "Copied. Paste it into an email to {email}.", f_copy_failed: "Copying failed. Please write to {email}.", navd_map: "Everything on one timeline", to_top: "Back to top",
     nav_playing: "How they played", intro_playing: "Technique and style on historical flutes, as told in Rachel Brown’s The Early Flute and the treatises it quotes: posture, fingering, tone, articulation, ornaments, vibrato, and practical advice on choosing and caring for an instrument.",
     tagline: "Historical flutes, their makers, players and music",
     nav_home: "Home", nav_history: "History", nav_flutes: "Flutes", nav_makers: "Makers",
@@ -74,8 +75,8 @@ HFP.i18n = {
 
     map_lanes: "Show", zoom_in: "Zoom in", zoom_out: "Zoom out",
     map_hint: "Click on any element of the map to see its connections.",
-    map_open: "Open the full entry →", map_connected: "Connected to",
-    map_group_show: "Show its {n} works on the map ▸", map_group_hide: "Hide them again ▾",
+    map_open: "Open the full entry", map_connected: "Connected to",
+    map_group_show: "Show its {n} works on the map", map_group_hide: "Hide them again",
     group_works: "The {n} works",
 
     f_name: "Your name", f_email: "Your email", f_type: "Type of suggestion", t_new: "New entry",
@@ -144,6 +145,7 @@ HFP.i18n = {
   },
 
   fr: {
+    find: "Rechercher", find_ph: "Une flûte, une personne, une œuvre…", close: "Fermer", skip: "Aller au contenu", count_of: "{n} sur {total}", on_this_page: "Sur cette page", periods: "Périodes", map_find: "Trouver sur la carte", f_copy: "Copier le message", f_copied: "Copié. Collez-le dans un e-mail à {email}.", f_copy_failed: "La copie a échoué. Écrivez à {email}.", navd_map: "Tout sur une seule frise", to_top: "Haut de page",
     nav_playing: "Comment ils jouaient", intro_playing: "La technique et le style sur les flûtes historiques, d’après The Early Flute de Rachel Brown et les traités qu’il cite : tenue, doigtés, son, articulation, ornements, vibrato, et conseils pratiques pour choisir et entretenir un instrument.",
     tagline: "Les flûtes historiques, leurs facteurs, leurs interprètes et leur musique",
     nav_home: "Accueil", nav_history: "Histoire", nav_flutes: "Flûtes", nav_makers: "Facteurs",
@@ -191,8 +193,8 @@ HFP.i18n = {
 
     map_lanes: "Afficher", zoom_in: "Zoom avant", zoom_out: "Zoom arrière",
     map_hint: "Cliquez sur un élément de la carte pour voir ses liens.",
-    map_open: "Ouvrir la fiche complète →", map_connected: "Lié à",
-    map_group_show: "Afficher ses {n} œuvres sur la carte ▸", map_group_hide: "Les masquer de nouveau ▾",
+    map_open: "Ouvrir la fiche complète", map_connected: "Lié à",
+    map_group_show: "Afficher ses {n} œuvres sur la carte", map_group_hide: "Les masquer de nouveau",
     group_works: "Les {n} œuvres",
 
     f_name: "Votre nom", f_email: "Votre e-mail", f_type: "Type de suggestion", t_new: "Nouvelle fiche",
@@ -261,6 +263,7 @@ HFP.i18n = {
   },
 
   it: {
+    find: "Cerca", find_ph: "Un flauto, una persona, un brano…", close: "Chiudi", skip: "Vai al contenuto", count_of: "{n} di {total}", on_this_page: "In questa pagina", periods: "Periodi", map_find: "Trova sulla mappa", f_copy: "Copia il messaggio", f_copied: "Copiato. Incollalo in un’e-mail a {email}.", f_copy_failed: "Copia non riuscita. Scrivi a {email}.", navd_map: "Tutto su un’unica linea del tempo", to_top: "Torna su",
     nav_playing: "Come suonavano", intro_playing: "Tecnica e stile sui flauti storici, dal libro The Early Flute di Rachel Brown e dai trattati che cita: postura, diteggiature, suono, articolazione, ornamenti, vibrato e consigli pratici per scegliere e curare uno strumento.",
     tagline: "Flauti storici, i loro costruttori, interpreti e musica",
     nav_home: "Home", nav_history: "Storia", nav_flutes: "Flauti", nav_makers: "Costruttori",
@@ -308,8 +311,8 @@ HFP.i18n = {
 
     map_lanes: "Mostra", zoom_in: "Ingrandisci", zoom_out: "Riduci",
     map_hint: "Clicca su un elemento della mappa per vederne i collegamenti.",
-    map_open: "Apri la voce completa →", map_connected: "Collegato a",
-    map_group_show: "Mostra le sue {n} opere sulla mappa ▸", map_group_hide: "Nascondile di nuovo ▾",
+    map_open: "Apri la voce completa", map_connected: "Collegato a",
+    map_group_show: "Mostra le sue {n} opere sulla mappa", map_group_hide: "Nascondile di nuovo",
     group_works: "Le {n} opere",
 
     f_name: "Il tuo nome", f_email: "La tua email", f_type: "Tipo di suggerimento", t_new: "Nuova voce",

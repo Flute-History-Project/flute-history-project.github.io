@@ -1,6 +1,5 @@
 /*
- * Schematic illustrations generated from data: flutes, portraits, title pages.
- * They stand in for photographs until real (public-domain) images are added.
+ * Schematic drawings of flutes, generated from the `drawing` field of the data.
  */
 window.HFP = window.HFP || {};
 HFP.illus = (function () {
@@ -94,53 +93,8 @@ HFP.illus = (function () {
     }
 
     const defs = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f7"/><stop offset=".55" stop-color="#c3c9ce"/><stop offset="1" stop-color="#9aa1a8"/></linearGradient></defs>`;
-    return `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${opts.label || "Flute drawing"}" xmlns="http://www.w3.org/2000/svg">${defs}${parts.join("")}</svg>`;
+    return `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${String(opts.label || "Flute drawing").replace(/"/g, "&quot;")}" xmlns="http://www.w3.org/2000/svg">${defs}${parts.join("")}</svg>`;
   }
 
-  function initials(name) {
-    const words = name.replace(/\(.*?\)/g, "").split(/\s+/).filter((w) => /^[A-ZÀ-Ý]/.test(w));
-    if (words.length === 0) return "?";
-    if (words.length === 1) return words[0].slice(0, 2);
-    return words[0][0] + words[words.length - 1][0];
-  }
-
-  function portrait(name, colorVar) {
-    const ini = initials(name);
-    return `<svg viewBox="0 0 200 200" role="img" aria-label="${name}" xmlns="http://www.w3.org/2000/svg">
-      <rect width="200" height="200" rx="12" style="fill:var(--paper-2)"/>
-      <ellipse cx="100" cy="100" rx="70" ry="80" fill="none" style="stroke:${colorVar}" stroke-width="2"/>
-      <ellipse cx="100" cy="100" rx="64" ry="74" fill="none" style="stroke:${colorVar}" stroke-opacity=".4" stroke-width="1"/>
-      <text x="100" y="118" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="56" font-weight="600" style="fill:${colorVar}">${ini}</text>
-    </svg>`;
-  }
-
-  function wrapWords(text, max) {
-    const lines = []; let cur = "";
-    text.split(/\s+/).forEach((w) => {
-      if ((cur + " " + w).trim().length > max && cur) { lines.push(cur); cur = w; }
-      else cur = (cur + " " + w).trim();
-    });
-    if (cur) lines.push(cur);
-    return lines;
-  }
-
-  function titlePage(title, author, place, year) {
-    const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
-    const lines = wrapWords(title.toUpperCase(), 17).slice(0, 6);
-    const tl = lines.map((l, i) => `<text x="100" y="${70 + i * 17}" text-anchor="middle" font-size="12" letter-spacing=".5">${esc(l)}</text>`).join("");
-    const yA = 70 + lines.length * 17 + 18;
-    return `<svg viewBox="0 0 200 260" role="img" aria-label="${esc(title)}" xmlns="http://www.w3.org/2000/svg" font-family="Cormorant Garamond, Georgia, serif" style="fill:#3a2d20">
-      <rect x="4" y="4" width="192" height="252" rx="3" fill="#f3ead6" stroke="#bfae8c"/>
-      <rect x="14" y="14" width="172" height="232" fill="none" stroke="#8b6a3a" stroke-width="1.4"/>
-      <rect x="19" y="19" width="162" height="222" fill="none" stroke="#8b6a3a" stroke-width=".6"/>
-      <path d="M70 46 h60 M85 50 h30" stroke="#8b6a3a" stroke-width=".8"/>
-      ${tl}
-      <text x="100" y="${yA}" text-anchor="middle" font-size="11" font-style="italic">${esc(author)}</text>
-      <path d="M80 ${yA + 14} q20 -8 40 0" fill="none" stroke="#8b6a3a" stroke-width=".8"/>
-      <text x="100" y="222" text-anchor="middle" font-size="11" letter-spacing="1">${esc(place.toUpperCase())}</text>
-      <text x="100" y="236" text-anchor="middle" font-size="12">${esc(year)}</text>
-    </svg>`;
-  }
-
-  return { flute, portrait, titlePage };
+  return { flute };
 })();

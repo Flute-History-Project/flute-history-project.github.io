@@ -12,7 +12,7 @@ HFP.renderMap = function (app, api) {
 
   // Collapsible groups: an entry with `group: "<head id>"` is hidden on the map until the head entry is opened
   // (e.g. the many Bach works hang under "Bach, Flute Sonatas"). groups[headId] = ids of the members.
-  const groups = {};
+  const groups = Object.create(null);
   Object.keys(index).forEach((id) => {
     const g = index[id].e.group;
     if (g && index[g]) (groups[g] = groups[g] || []).push(id);
@@ -40,10 +40,11 @@ HFP.renderMap = function (app, api) {
   }
 
   app.innerHTML = `<div class="wrap">
-    ${pageHead(null, tr("nav_map"), tr("intro_map"))}
+    ${pageHead("map")}
     <div class="map-controls">
-      <span class="muted">${esc(tr("map_lanes"))}:</span>
-      <div class="lanes">${TYPES.map((t) => `<label class="lane-toggle" style="--lane-color:var(--c-${t})"><input type="checkbox" value="${t}" checked><span style="color:var(--c-${t})">●</span> ${esc(tr("nav_" + t))}</label>`).join("")}</div>
+      <input type="search" class="map-find" list="map-names" placeholder="${esc(tr("map_find"))}" aria-label="${esc(tr("map_find"))}">
+      <datalist id="map-names">${Object.keys(index).filter((id) => index[id].e.start >= Y0).map((id) => `<option value="${esc(index[id].e.name)}">`).join("")}</datalist>
+      <div class="lanes" role="group" aria-label="${esc(tr("map_lanes"))}">${TYPES.map((t) => `<label class="lane-toggle t-${t}"><input type="checkbox" value="${t}" checked> ${esc(tr("nav_" + t))}</label>`).join("")}</div>
       <div class="zoom"><button type="button" data-z="-1" aria-label="${esc(tr("zoom_out"))}">−</button><button type="button" data-z="1" aria-label="${esc(tr("zoom_in"))}">+</button></div>
     </div>
     <div class="map-shell"><div class="map-lanes"></div><div class="map-scroll"></div></div>
@@ -82,30 +83,30 @@ HFP.renderMap = function (app, api) {
 
     const eras = HFP.eras.filter((er) => er.end > Y0 && er.start < Y1).map((er, i) => {
       const a = X(Math.max(er.start, Y0)), b = X(Math.min(er.end, Y1));
-      return `<rect x="${a}" y="0" width="${b - a}" height="${height}" style="fill:${i % 2 ? "transparent" : "var(--paper-2)"}"/>
-        <text x="${a + 6}" y="15" style="fill:var(--muted);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase">${esc(eraLabel(er))}</text>`;
+      return `<rect class="${i % 2 ? "m-gap" : "m-band"}" x="${a}" y="0" width="${b - a}" height="${height}"/>
+        <text class="m-axis" x="${a + 6}" y="15">${esc(eraLabel(er))}</text>`;
     }).join("");
     let ticks = "";
     for (let yr = Math.ceil(Y0 / 50) * 50; yr <= Y1; yr += 50) {
-      ticks += `<line x1="${X(yr)}" y1="${AXIS_H - 8}" x2="${X(yr)}" y2="${height}" style="stroke:var(--line)" stroke-dasharray="${yr % 100 ? "2 4" : "none"}"/>
-        <text x="${X(yr) + 3}" y="${AXIS_H - 12}" style="fill:var(--muted);font-size:10.5px">${yr}</text>`;
+      ticks += `<line class="m-grid" x1="${X(yr)}" y1="${AXIS_H - 8}" x2="${X(yr)}" y2="${height}" stroke-dasharray="${yr % 100 ? "2 4" : "none"}"/>
+        <text class="m-axis" x="${X(yr) + 3}" y="${AXIS_H - 12}">${yr}</text>`;
     }
-    const seps = laneBoxes.map((b) => `<line x1="0" x2="${width}" y1="${b.y}" y2="${b.y}" style="stroke:var(--line)"/>`).join("");
+    const seps = laneBoxes.map((b) => `<line class="m-grid" x1="0" x2="${width}" y1="${b.y}" y2="${b.y}"/>`).join("");
     const nodes = positions.map((p, i) => {
-      const color = `var(--c-${p.lane})`;
       const x = X(p.start);
       const shape = p.end !== null
         ? `<rect x="${x}" y="${p.y - 9}" width="${Math.max(X(p.end) - x, 4)}" height="18" rx="4" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-width="1.2"/>
            <text x="${x + 6}" y="${p.y + 4}">${esc(p.label)}</text>`
         : `<circle cx="${x}" cy="${p.y}" r="5" fill="currentColor"/>${p.head ? `<circle cx="${x}" cy="${p.y}" r="8.5" fill="none" stroke="currentColor" stroke-width="1.2"/>` : ""}<text x="${x + (p.head ? 13 : 9)}" y="${p.y + 4}">${esc(labelOf(p))}</text>`;
-      return `<g class="m-item" data-i="${i}" data-id="${p.id}" tabindex="0" role="button"${p.head ? ` aria-expanded="${state.open.has(p.id)}"` : ""} aria-label="${esc(index[p.id].e.name)}" style="color:${color}">${shape}</g>`;
+      return `<g class="m-item t-${p.lane}" data-i="${i}" data-id="${p.id}" tabindex="0" role="button"${p.head ? ` aria-expanded="${state.open.has(p.id)}"` : ""} aria-label="${esc(index[p.id].e.name)}">${shape}</g>`;
     }).join("");
 
-    scroller.innerHTML = `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
+    scroller.innerHTML = `<svg role="group" aria-label="${esc(tr("nav_map"))}" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
       <g>${eras}${ticks}${seps}</g><g class="m-links"></g><g class="m-nodes">${nodes}</g></svg>`;
     svg = scroller.querySelector("svg");
-    laneCol.innerHTML = `<div style="height:${AXIS_H}px;border-bottom:1px solid var(--line)"></div>` +
-      laneBoxes.map((b) => `<div style="height:${b.h}px;--lane-color:var(--c-${b.lane})">${esc(tr("nav_" + b.lane))}</div>`).join("");
+    laneCol.innerHTML = `<div class="axis"></div>` + laneBoxes.map((b) => `<div class="t-${b.lane}">${esc(tr("nav_" + b.lane))}</div>`).join("");
+    // heights are set from script: the pages' CSP blocks style="" in markup
+    [AXIS_H, ...laneBoxes.map((b) => b.h)].forEach((h, i) => (laneCol.children[i].style.height = h + "px"));
 
     // clicking the head of a group opens or closes it and selects it
     const activate = (id) => { if (groups[id]) toggleGroup(id); select(id); };
@@ -142,7 +143,7 @@ HFP.renderMap = function (app, api) {
       positions.filter((p) => near.has(p.id)).forEach((b) => {
         const [x2, y2] = anchor(b);
         const my = (y1 + y2) / 2;
-        paths += `<path d="M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}" style="stroke:var(--c-${b.lane})"/>`;
+        paths += `<path class="t-${b.lane}" d="M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}"/>`;
       });
     });
     linkLayer.innerHTML = paths;
@@ -159,34 +160,49 @@ HFP.renderMap = function (app, api) {
       const p = positions.find((q) => q.id === id);
       if (p) scroller.scrollTo({ left: Math.max(0, X(p.start) - scroller.clientWidth / 3), behavior: scroll === "instant" ? "auto" : "smooth" });
     }
+    // keep the selected item visible: the details panel sits over the bottom of the window
+    const node = id && svg.querySelector(`.m-item[data-id="${id}"]`);
+    if (!node) return;
+    setTimeout(() => {   // after the panel is drawn and, on first load, after the page has settled
+      const box = node.getBoundingClientRect(), covered = box.bottom + 24 - panel.getBoundingClientRect().top;
+      const top = scroll ? box.top - window.innerHeight * 0.3 : Math.max(covered, 0);
+      window.scrollBy({ top, behavior: scroll === "instant" ? "instant" : "smooth" });
+    }, 60);
   }
 
   function renderPanel() {
-    if (!state.sel) { panel.innerHTML = `<p class="muted" style="margin:0">${esc(tr("map_hint"))}</p>`; return; }
+    if (!state.sel) { panel.innerHTML = `<p class="muted">${esc(tr("map_hint"))}</p>`; return; }
     const id = state.sel, { e, type } = index[id];
     const dates = e.dates || yearSpan(e);
     const near = [...graph[id]].sort((a, b) => index[a].e.start - index[b].e.start);
     panel.innerHTML = `
-      <div class="type" style="color:var(--c-${type})">${esc(tr("nav_" + type))}</div>
+      <p class="type t-${type}">${esc(tr("nav_" + type))}</p>
       <h3>${esc(e.name)}</h3>
-      <div class="sans small muted">${esc([e.composer, dates, e.place || e.origin].filter(Boolean).join(" · "))}</div>
-      ${e.tagline ? `<p style="margin:8px 0 0">${esc(loc(e.tagline))}</p>` : ""}
-      ${near.length ? `<h4 class="sans small muted" style="margin:14px 0 6px;text-transform:uppercase;letter-spacing:.1em;font-size:.72rem">${esc(tr("map_connected"))}</h4>
+      <p class="muted">${esc([e.composer, dates, e.place || e.origin].filter(Boolean).join(", "))}</p>
+      ${e.tagline ? `<p>${esc(loc(e.tagline))}</p>` : ""}
+      ${near.length ? `<p class="label">${esc(tr("map_connected"))}</p>
         <div class="chips">${near.map((n) => `<button type="button" class="chip t-${index[n].type}" data-go="${n}">${esc(nameOf(n))}</button>`).join("")}</div>` : ""}
-      <div class="actions"><a href="${href(id)}">${esc(tr("map_open"))}</a>${e.imslp && type === "repertoire" ? `<a href="${imslpUrl(e.imslp)}" target="_blank" rel="noopener">${esc(tr("imslp"))} ↗</a>` : ""}${groups[id] ? `<button type="button" class="chip t-${type}" data-toggle="${id}">${esc(state.open.has(id) ? tr("map_group_hide") : tr("map_group_show").replace("{n}", groups[id].length))}</button>` : ""}</div>`;
+      <div class="actions"><a href="${href(id)}">${esc(tr("map_open"))}</a>${e.imslp && type === "repertoire" ? `<a href="${imslpUrl(e.imslp)}" target="_blank" rel="noopener">${esc(tr("imslp"))}</a>` : ""}${groups[id] ? `<button type="button" class="chip t-${type}" data-toggle="${id}">${esc(state.open.has(id) ? tr("map_group_hide") : tr("map_group_show").replace("{n}", groups[id].length))}</button>` : ""}</div>`;
     panel.querySelectorAll("[data-toggle]").forEach((b) => b.addEventListener("click", () => { toggleGroup(b.dataset.toggle); renderPanel(); }));
-    panel.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => {
-      const target = b.dataset.go;
-      let redraw = revealGroupOf(target);
-      if (!lanesOf(target).some((l) => state.lanes.has(l))) {
-        lanesOf(target).forEach((l) => state.lanes.add(l));
-        app.querySelectorAll(".lanes input").forEach((c) => (c.checked = state.lanes.has(c.value)));
-        redraw = true;
-      }
-      if (redraw) draw();
-      select(target, true);
-    }));
+    panel.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => goTo(b.dataset.go)));
   }
+
+  // shows an entry even when its group is folded or its lane is switched off
+  function goTo(target) {
+    let redraw = revealGroupOf(target);
+    if (!lanesOf(target).some((l) => state.lanes.has(l))) {
+      lanesOf(target).forEach((l) => state.lanes.add(l));
+      app.querySelectorAll(".lanes input").forEach((c) => (c.checked = state.lanes.has(c.value)));
+      redraw = true;
+    }
+    if (redraw) draw();
+    select(target, true);
+  }
+  app.querySelector(".map-find").addEventListener("change", (ev) => {
+    const id = Object.keys(index).find((k) => index[k].e.name === ev.target.value);
+    if (!id) return;
+    goTo(id);
+  });
 
   app.querySelectorAll(".lanes input").forEach((c) => c.addEventListener("change", () => {
     if (c.checked) state.lanes.add(c.value); else state.lanes.delete(c.value);
